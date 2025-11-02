@@ -279,3 +279,21 @@ Example IAM policy snippet for MFA enforcement:
    You should see the static site.
 ## Example Output 
 <img width="1919" height="1017" alt="Screenshot 2025-10-28 122147" src="https://github.com/user-attachments/assets/eea6ac52-d25d-406d-b455-23cb447cbdba" />
+
+# Project 7
+## Lifecycle Diagram
+<img width="475" height="711" alt="image" src="https://github.com/user-attachments/assets/b0676f29-8234-474c-9266-14c9b33567bb" />
+
+## Example Output
+<img width="1133" height="242" alt="Screenshot 2025-11-02 204516" src="https://github.com/user-attachments/assets/2ce4a1c8-bc77-4b78-9f0a-ad6e5b992be5" />
+
+## Cost Optimization Strategy
+
+
+| Feature                   | Purpose                                   | Cost Benefit / Impact                                          |
+|----------------------------|-------------------------------------------|----------------------------------------------------------------|
+| **Versioning**             | Retains previous versions for recovery    | Prevents accidental data loss                                  |
+| **Lifecycle Rules**        | Moves old data to Glacier                 | Glacier costs up to 80% less than S3 Standard                  |
+| **Automatic Expiration**   | Deletes outdated logs                    | Frees up unused storage                                        |
+| **Compression (tar.gz)**   | Reduces file size before upload           | Cuts storage & transfer cost                                   |
+| **IAM Role Access**        | Avoids static credentials                 | Increases security & reduces admin cost                        |
