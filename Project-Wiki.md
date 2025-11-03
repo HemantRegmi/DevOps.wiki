@@ -297,3 +297,20 @@ Example IAM policy snippet for MFA enforcement:
 | **Automatic Expiration**   | Deletes outdated logs                    | Frees up unused storage                                        |
 | **Compression (tar.gz)**   | Reduces file size before upload           | Cuts storage & transfer cost                                   |
 | **IAM Role Access**        | Avoids static credentials                 | Increases security & reduces admin cost                        |
+
+# Project8
+## VPC Design Diagram
+
+     
+
+          
+
+## Routing Table Explanation
+
+| Route Table | Associated Subnets | Destination | Target | Purpose |
+|--------------|-------------------|--------------|---------|----------|
+| Public Route Table | Public Subnet 1 & 2 | 0.0.0.0/0 | Internet Gateway (IGW) | Allows public subnets to reach the internet directly |
+|  |  | 10.0.0.0/16 | Local | Internal VPC communication |
+| Private Route Table | Private Subnet 1 & 2 | 0.0.0.0/0 | NAT Gateway | Allows private subnets to reach internet for updates |
+|  |  | 10.0.0.0/16 | Local | Internal communication only |
+
