@@ -300,8 +300,8 @@ Example IAM policy snippet for MFA enforcement:
 
 # Project8
 ## VPC Design Diagram
-
-     
+<img width="538" height="490" alt="image" src="https://github.com/user-attachments/assets/73b2bb40-2baf-4629-834c-6aad16454afd" />
+  
 
           
 
@@ -314,3 +314,106 @@ Example IAM policy snippet for MFA enforcement:
 | Private Route Table | Private Subnet 1 & 2 | 0.0.0.0/0 | NAT Gateway | Allows private subnets to reach internet for updates |
 |  |  | 10.0.0.0/16 | Local | Internal communication only |
 
+# Project 9
+## Jenkins setup steps
+Step-by-step instructions to install and configure Jenkins:
+
+1. Install Jenkins
+
+- On Ubuntu/Debian:
+
+    sudo apt update
+
+    sudo apt install openjdk-11-jdk -y
+
+    wget -q -O - https://pkg.jenkins.io/debian-stable/jenkins.io.key | sudo apt-key add -
+
+    sudo sh -c 'echo deb http://pkg.jenkins.io/debian-stable binary/ > 
+
+    /etc/apt/sources.list.d/jenkins.list'
+
+    sudo apt update
+
+    sudo apt install jenkins -y
+
+
+
+- On Windows: Download Jenkins MSI from [Jenkins official site](https://www.jenkins.io/download/)
+ and run installer.
+
+2. Start Jenkins
+
+   sudo systemctl start jenkins
+   sudo systemctl enable jenkins
+
+
+- Access Jenkins at: http://<server-ip>:8080
+
+3. Unlock Jenkins
+
+- Retrieve initial admin password:
+
+  sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+
+- Enter password in Jenkins setup wizard.
+
+4. Install Recommended Plugins
+
+- During setup, choose Install suggested plugins.
+
+5. Create Admin User
+
+- Complete the wizard by creating your first admin user.
+
+## Plugins Used
+
+| Plugin Name       | Version | Purpose                                               |
+|------------------|---------|------------------------------------------------------|
+| Git Plugin        | Latest  | Integrates Git SCM with Jenkins jobs                |
+| Pipeline Plugin   | Latest  | Enables creation of Jenkins pipelines               |
+| NodeJS Plugin     | Latest  | Allows Jenkins to run Node.js scripts and npm commands |
+| Docker Plugin     | Latest  | For building and deploying Docker containers       |
+| Slack Notification| Latest  | Sends build notifications to Slack                 |
+
+## Job Descriptions
+
+### Job: Build-and-Test-Repo
+
+- Purpose: Automates building and testing the repository code.
+
+- Trigger:
+
+  - Git push to main branch
+
+  - Scheduled nightly builds
+
+- Steps:
+
+1. Checkout code from Git repository.
+
+2. Run npm install to install dependencies.
+
+3. Run npm test to execute unit tests.
+
+4. Archive build artifacts.
+
+- Helper Scripts Used:
+
+  - scripts/helper-script1.sh → Cleans previous builds
+
+  - scripts/helper-script2.sh → Deploys artifacts to staging
+
+### Job: Deploy-Repo
+
+- Purpose: Deploys the latest tested build to the staging/production environment.
+
+- Trigger: Manual or pipeline from Build-and-Test-Repo.
+
+- Steps:
+
+1. Pull artifacts from Build-and-Test-Repo.
+
+2. Run deployment script.
+
+3. Send Slack notification on success/failure.
