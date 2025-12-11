@@ -417,3 +417,273 @@ Step-by-step instructions to install and configure Jenkins:
 2. Run deployment script.
 
 3. Send Slack notification on success/failure.
+
+# Project 10
+## Pipeline architecture
+
+<img width="1194" height="616" alt="image" src="https://github.com/user-attachments/assets/7fc48dcd-7f57-4bac-b3c0-8a8022136bc4" />
+
+
+## Stage-by-Stage Breakdown
+<img width="1919" height="916" alt="Screenshot 2025-11-13 153401" src="https://github.com/user-attachments/assets/28329933-2686-4daa-80d6-a0121ae488e0" />
+
+1. Checkout
+
+  Pulls the latest code from the main branch.
+
+  What it does
+
+- Fetches repo
+
+- Ensures up-to-date code
+
+2. Setup Node.js
+
+  Installs Node.js dependencies:
+
+    npm install
+
+3. Test Node.js
+
+  Runs application tests:
+
+    npm test
+
+
+  If tests fail, pipeline continues but will mark failed in logs.
+
+4. Setup Python
+
+  Installs Python dependencies:
+
+    pip install -r requirements.txt
+
+5. Test Python
+
+  Runs Python tests:
+
+    pytest
+
+6. Build Artifact
+
+  Creates a folder called build that packages both apps:
+
+    build/
+     ├── node-app/
+     └── python-app/
+
+
+  This ensures deployment is consistent.
+
+7. Deploy to EC2
+
+  Uses SSH + SCP from Jenkins:
+
+- Connects to EC2 using .pem key
+
+- Uploads the build directory
+
+- Restarts Node.js (PM2) and Python services
+
+8. Post Actions
+
+  Always prints pipeline end status.
+
+# Project 13
+## Setup Steps 
+1. Install Terraform
+
+  Download from: https://www.terraform.io/downloads
+
+  Verify:
+
+    terraform -v
+
+2. Configure AWS Credentials
+
+  Use one of these:
+
+  Option A – AWS CLI
+
+    aws configure
+
+
+  Option B – Environment variables
+
+    export AWS_ACCESS_KEY_ID=xxxx
+    export AWS_SECRET_ACCESS_KEY=xxxx
+
+3. Clone Your Repo
+    git clone https://github.com/YOUR_USER/YOUR_REPO.git
+
+    cd deliverable-13
+
+4. Update Variables
+
+  Edit variables.tf or create terraform.tfvars:
+
+  Example terraform.tfvars:
+
+    bucket_name = "project13-demo-bucket-123"
+    ami_id      = "ami-0c02fb55956c7d316"
+
+5. Initialize Terraform
+    terraform init
+
+6. Preview the Resources
+    terraform plan
+
+7. Apply Changes
+
+    terraform apply
+
+
+   Confirm with yes.
+
+8. View Outputs
+
+    terraform output
+
+9. Destroy Resources (Optional)
+
+    terraform destroy
+
+## Example Output
+<img width="1159" height="179" alt="Screenshot 2025-11-20 105128" src="https://github.com/user-attachments/assets/ade79d3e-992b-4163-bca8-774beca453fe" />
+
+## Terraform State File Explanation
+Terraform uses a state file to track what resources it manages.
+
+### What is the State File?
+
+- File name: terraform.tfstate
+
+- Stores details of every AWS resource Terraform created
+
+- Allows Terraform to understand:
+
+  - What already exists
+
+  - What needs to change
+
+  - What to destroy
+
+### Why Is the State File Important?
+
+- Prevents Terraform from re-creating resources
+
+- Ensures consistency during updates
+
+- Enables dependency mapping between resources
+
+# Project 14
+## Module Input
+| Variable       | Description                     | Example                     |
+|----------------|---------------------------------|----------------------------|
+| project        | Name prefix for tagging resources | myproject                  |
+| vpc_cidr       | CIDR block for the VPC          | 10.0.0.0/16                |
+| public_subnets | List of public subnet CIDRs     | ["10.0.1.0/24"]            |
+| azs            | Availability Zones for subnets  | ["ap-south-1a"]            |
+
+## Module Output
+| Output              | Description                       |
+|--------------------|-----------------------------------|
+| vpc_id             | The ID of the created VPC         |
+| public_subnet_ids  | List of created public subnet IDs |
+
+# Backend Congig Steps
+Step 1 — Create S3 Bucket
+
+    aws s3api create-bucket --bucket terraform-state-bucket --region ap-south-1
+
+Step 2 — Create DynamoDB Table
+
+    aws dynamodb create-table \
+      --table-name terraform-lock \
+      --attribute-definitions AttributeName=LockID,AttributeType=S \
+      --key-schema AttributeName=LockID,KeyType=HASH \
+      --billing-mode PAY_PER_REQUEST
+
+Step 3 — Add backend.tf
+
+Terraform now stores the state in:
+
+- S3 → terraform.tfstate
+
+- DynamoDB → locks the state
+
+# Project 16 
+## CI + IaC integration architecture
+<img width="1919" height="920" alt="Screenshot 2025-12-11 110944" src="https://github.com/user-attachments/assets/f06efcb6-4ffb-4b35-bdae-83a103ad2f8b" />
+
+# Project 17
+### Overview
+
+This project containerizes a simple Flask web application using Docker and provides an automated workflow to build, run, and deploy the image to Docker Hub.
+
+The containerized app can be run locally or deployed on any Docker-enabled environment (EC2, ECS, Kubernetes, etc.).
+
+### Dockerfile Explanation
+Key best practices used:
+
+- Uses a small python:3.10-slim base image
+
+- Installs dependencies using requirements.txt
+
+- Exposes port 5000
+
+- Runs Flask app with CMD
+
+### Build Workflow
+ 
+    COPY requirements.txt → Install → COPY src → RUN app
+
+
+This helps caching layers and speeds up builds.
+
+### Docker Compose: Local Deployment Strategy
+
+docker-compose.yml provides:
+
+- Port mapping (5000 → 5000)
+
+- Automatic container restart
+
+- Simple 1-command deployment:
+
+    docker-compose up -d
+
+### Docker Hub Deployment Strategy
+Step-by-Step Deployment Pipeline
+
+1. Build Docker image
+
+2. Tag the image with Docker Hub username
+
+3. Push to Docker Hub
+
+4. Pull image on any server to deploy:
+
+    docker pull yourusername/flask-app:v1
+
+    docker run -d -p 5000:5000 yourusername/flask-app:v1
+
+### Production Deployment Options
+
+You can deploy the Dockerized Flask app to:
+
+AWS EC2
+
+    sudo docker run -d -p 5000:5000 yourusername/flask-app:v1
+
+AWS ECS (Fargate)
+
+Upload the image to ECR or use Docker Hub directly.
+
+Kubernetes
+
+Use Deployment + Service YAML files.
+
+
+
+
