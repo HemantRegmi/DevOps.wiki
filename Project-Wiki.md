@@ -705,3 +705,31 @@ Core Principles
 
 ## Dashboard
 <img width="1919" height="809" alt="Screenshot 2025-12-18 111007" src="https://github.com/user-attachments/assets/36f80282-c898-4b54-bad8-e3e72a83ee39" />
+
+# Project 20
+## Dashboard Layout Explanation
+The dashboard is designed in a Top-Down Priority layout, separating the Application (ECS) layer from the Infrastructure (EC2) layer.
+| Section | Target Metric | Why it Matters |
+| :--- | :--- | :--- |
+| **ECS Layer** | `CPU/Mem Utilization` | Identifies if your containers are hitting resource limits (OOM kills/Throttling). |
+| **ECS Layer** | `RunningTaskCount` | Immediate visibility into service availability and scaling events. |
+| **EC2 Layer** | `CPUUtilization (ASG)` | Monitors the health of the underlying instances. High values suggest you need to scale your ASG. |
+| **EC2 Layer** | `Network I/O` | Detects potential bottlenecks in data transfer between your services. |
+
+## Deployment Example
+To deploy this via CLI using the Terraform script:
+
+- Initialize: terraform init
+
+- Plan: terraform plan -var="cluster_name=Production-Cluster" -var="service_name=Web-API"
+
+- Apply: terraform apply -auto-approve
+
+##  Dashboard Preview Example
+- Scale Up Scenario: You will see RunningTaskCount step up, followed by a stabilization of CPUUtilization at the ECS level.
+
+- Critical Alert: If MemoryUtilization > 90% while RunningTaskCount remains steady, it indicates a need to increase the memory limit in the Task Definition rather than scaling the instance count.
+
+### Dashboard
+<img width="1919" height="808" alt="Screenshot 2025-12-18 132323" src="https://github.com/user-attachments/assets/a56318e3-213f-4def-9629-93d3a18982da" />
+
