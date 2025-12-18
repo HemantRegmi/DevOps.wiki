@@ -684,6 +684,24 @@ Kubernetes
 
 Use Deployment + Service YAML files.
 
+# Project 20
+## Monitoring Strategy
+The monitoring architecture for this project is built on the "Four Golden Signals" (Latency, Traffic, Errors, and Saturation). By utilizing Amazon CloudWatch for metric collection and Amazon SNS for real-time distribution, we ensure high availability and rapid incident response.
 
+Core Principles
+- Proactive Alerting: Thresholds are set at 80% to allow intervention before a total system failure (Saturation).
 
+- Minimal Noise: Alarms use evaluation periods (e.g., 3 out of 3 minutes) to avoid triggering on transient "burst" spikes.
 
+- Automated Notifications: Critical alerts are pushed instantly to the Monitoring-Alerts-Topic SNS topic for email delivery.
+
+## Alert Thresholds
+| Metric | Resource | Threshold | Period | Action |
+| :--- | :--- | :--- | :--- | :--- |
+| **CPUUtilization** | ECS Service | > 80% | 3 x 1 min | Notify Ops / Scale Up |
+| **MemoryUtilization** | ECS Service | > 85% | 2 x 5 min | Investigate Leak |
+| **CPUUtilization** | EC2 Instance | > 85% | 5 x 1 min | Check Host Health |
+| **StatusCheckFailed** | EC2 Instance | >= 1 | 1 x 1 min | **CRITICAL:** Hardware Fail |
+
+## Dashboard
+<img width="1919" height="809" alt="Screenshot 2025-12-18 111007" src="https://github.com/user-attachments/assets/36f80282-c898-4b54-bad8-e3e72a83ee39" />
