@@ -684,7 +684,7 @@ Kubernetes
 
 Use Deployment + Service YAML files.
 
-# Project 20
+# Project 19
 ## Monitoring Strategy
 The monitoring architecture for this project is built on the "Four Golden Signals" (Latency, Traffic, Errors, and Saturation). By utilizing Amazon CloudWatch for metric collection and Amazon SNS for real-time distribution, we ensure high availability and rapid incident response.
 
